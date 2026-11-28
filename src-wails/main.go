@@ -27,11 +27,19 @@ func run() error {
 	defer srv.Stop()
 	log.Printf("API server listening on %s (local client: %s)", apiListenAddr, apiClientURL)
 
+	store, err := newStore()
+	if err != nil {
+		return err
+	}
+
 	app := application.New(application.Options{
 		Name:        "preset-wails",
 		Description: "Minimal Wails v3 app",
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(distFS),
+		},
+		Services: []application.Service{
+			application.NewService(store),
 		},
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: false,
