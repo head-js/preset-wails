@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/services/fileserver"
 )
 
 //go:embed all:dist
@@ -32,6 +33,9 @@ func run() error {
 		return err
 	}
 
+	imageFS := fileserver.New()
+	picker := &ImagePickerService{images: imageFS}
+
 	app := application.New(application.Options{
 		Name:        "preset-wails",
 		Description: "Minimal Wails v3 app",
@@ -40,6 +44,8 @@ func run() error {
 		},
 		Services: []application.Service{
 			application.NewService(store),
+			application.NewService(picker),
+			application.NewServiceWithOptions(imageFS, application.ServiceOptions{Route: "/selected-images"}),
 		},
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: false,
@@ -58,6 +64,7 @@ func run() error {
 		Height:       600,
 		AlwaysOnTop: true,
 	})
+	picker.window = window
 
 	setupTray(app, window)
 
